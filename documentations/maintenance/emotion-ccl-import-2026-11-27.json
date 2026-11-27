@@ -1,0 +1,50 @@
+{
+  "source": {
+    "subject": "Paczka CCL z anotacjami emocji do importu do InfoREX",
+    "sender": "Mateusz Gniewkowski",
+    "filename": "emotion_gpt51_sentence_full_20261127.zip",
+    "sha256": "130e9508936724308f7137041eec3491e26fed4614b4a9df6aba7d80386ea524",
+    "reference_labels_present": false,
+    "model": "openai/gpt-5.1"
+  },
+  "preflight": {
+    "documents": 22,
+    "annotations": 3300,
+    "annotation_types": 21,
+    "fold_0_train": 17,
+    "fold_0_test": 5,
+    "annotation_range_mismatches": 0
+  },
+  "local_rehearsal": {
+    "corpus_id": 259,
+    "documents": 22,
+    "annotations": 3300,
+    "nonempty_annotation_lemmas": 3300,
+    "tokens": 62018,
+    "annotation_range_mismatches": 0
+  },
+  "production": {
+    "host": "vm-inforex (10.45.126.14)",
+    "corpus_id": 262,
+    "name": "EMO GPT-5.1 - sugestie zdaniowe (2026-11-27)",
+    "owner_user_id": 185,
+    "owner_login": "tnaskret",
+    "public": false,
+    "annotation_set_id": 149,
+    "annotation_stage": "new",
+    "annotation_source": "bootstrapping",
+    "report_ids": "892366-892387",
+    "documents": 22,
+    "annotations": 3300,
+    "nonempty_annotation_lemmas": 3300,
+    "tokens": 62018,
+    "annotation_range_mismatches": 0,
+    "train_documents": 17,
+    "test_documents": 5,
+    "release_directory": "/home/tnaskret/inforex-deployments/emotion-ccl-20261127-130e9508"
+  },
+  "notes": [
+    "The package and its cross_validation_splits.csv are retained in the release directory; only fold 0 is represented by InfoREX subcorpora.",
+    "The legacy WCclImport tokenization step emitted 66 nonfatal notices in each environment. The import script restores the tokenization metadata and verifies all imported records."
+  ]
+}
