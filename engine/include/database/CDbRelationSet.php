@@ -162,7 +162,7 @@ class DbRelationSet{
      * @param $final_relations
      * @return array
      */
-    private function getUserRelations($report_id, $relation_types, $user_id, $final_relations, $annotation_types){
+    private static function getUserRelations($report_id, $relation_types, $user_id, $final_relations, $annotation_types){
         global $db;
 
         $sql = "SELECT r.*, rao.text AS 'source_text', rao.from AS 'source_from', rao.to AS 'source_to', rao.id AS 'annotation_source_id', rao.type_id AS 'annotation_source_type_id', at1.name AS 'annotation_source_name',
@@ -248,7 +248,7 @@ class DbRelationSet{
      * @param $user_a_relations
      * @param $user_b_relations
      */
-    private function compareUserRelations($user_a_relations, $user_b_relations){
+    private static function compareUserRelations($user_a_relations, $user_b_relations){
         //Check which relations exist for both users
         $annotations_a_and_b= self::relation_intersection($user_a_relations, $user_b_relations);
         $annotations_compared = $annotations_a_and_b;
@@ -270,13 +270,13 @@ class DbRelationSet{
         return $annotations_compared;
     }
 
-    private function relation_intersection($user_a_relations, $user_b_relations){
+    private static function relation_intersection($user_a_relations, $user_b_relations){
         $intersections = array_intersect_key($user_a_relations, $user_b_relations);
         $annotations_compared = array();
 
         foreach($intersections as $key => $intersection){
             $annotations_compared[$key]['source_text'] = $intersection['source_text'];
-            $annotations_compared[$key]['relation_id'] = $intersection['id'];
+            $annotations_compared[$key]['relation_id'] = $intersection['relation_id'];
             $annotations_compared[$key]['relation_types'] = $intersection['relation_types'];
             $annotations_compared[$key]['target_text'] = $intersection['target_text'];
             $annotations_compared[$key]['source_from'] = $intersection['source_from'];
@@ -288,7 +288,7 @@ class DbRelationSet{
             $annotations_compared[$key]['target_from'] = $intersection['target_from'];
             $annotations_compared[$key]['target_to'] = $intersection['target_to'];
             $annotations_compared[$key]['user_a_id'] = $user_a_relations[$key]['user_id'];
-            $annotations_compared[$key]['user_b_id'] = $user_a_relations[$key]['user_id'];
+            $annotations_compared[$key]['user_b_id'] = $user_b_relations[$key]['user_id'];
             $annotations_compared[$key]['user_agreement'] = 'a_and_b';
             if($user_a_relations[$key]['final'] != null){
                 $annotations_compared[$key]['final'] = $user_a_relations[$key]['final'];
@@ -349,7 +349,8 @@ class DbRelationSet{
                     }
                 }
 
-                if($number_of_final_rels == count($annotations_compared[$key]['a_and_b_relations'])){
+                if(!empty($annotations_compared[$key]['a_and_b_relations'])
+                    && $number_of_final_rels == count($annotations_compared[$key]['a_and_b_relations'])){
                     $annotations_compared[$key]['only_finals'] = true;
                 } else{
                     $annotations_compared[$key]['only_finals'] = false;
@@ -357,10 +358,13 @@ class DbRelationSet{
 
             }
 
-            if($annotations_compared[$key]['a_and_b_relations'] != null){
+            if(!empty($annotations_compared[$key]['a_and_b_relations'])){
                 foreach($annotations_compared[$key]['relation_types'] as $arg => $relation_type){
-                    if(in_array($relation_type, $annotations_compared[$key]['a_and_b_relations'])){
-                        $annotations_compared[$key]['relation_types'][$arg]['agreement'] = true;
+                    foreach($annotations_compared[$key]['a_and_b_relations'] as $agreed_relation){
+                        if($relation_type['relation_type_id'] == $agreed_relation['relation_type_id']){
+                            $annotations_compared[$key]['relation_types'][$arg]['agreement'] = true;
+                            break;
+                        }
                     }
                 }
             }
@@ -395,7 +399,7 @@ class DbRelationSet{
      * @return mixed
      */
 
-    private function getRelationsBetweenAnnotations($source_annotation, $target_annotation, $relation_types){
+    private static function getRelationsBetweenAnnotations($source_annotation, $target_annotation, $relation_types){
         global $db;
 
         $source_structure = DbAnnotation::getAnnotationSetSubsetOfType($source_annotation);
@@ -481,7 +485,7 @@ class DbRelationSet{
         return $annotation_sets;
     }
 
-    private function array_sort_by_column(&$arr, $col, $dir = SORT_ASC) {
+    private static function array_sort_by_column(&$arr, $col, $dir = SORT_ASC) {
         $sort_col = array();
         foreach ($arr as $key=> $row) {
             $sort_col[$key] = $row[$col];

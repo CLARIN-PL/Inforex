@@ -23,9 +23,9 @@ class PerspectiveRelation_agreement extends CPerspective {
         $corpus_id = $corpus['id'];
         $report_id = $this->document[DB_COLUMN_REPORTS__REPORT_ID];
 
-        $annotator_a_id = intval($_COOKIE["agreement_relations_" . $corpus_id . "_annotator_id_a"]);
-        $annotator_b_id = intval($_COOKIE["agreement_relations_" . $corpus_id . "_annotator_id_b"]);
-        $relation_types_str = trim(strval($_COOKIE[$corpus_id . '_relation_lemma_types']));
+        $annotator_a_id = intval($_COOKIE["agreement_relations_" . $corpus_id . "_annotator_id_a"] ?? 0);
+        $annotator_b_id = intval($_COOKIE["agreement_relations_" . $corpus_id . "_annotator_id_b"] ?? 0);
+        $relation_types_str = trim(strval($_COOKIE[$corpus_id . '_relation_lemma_types'] ?? ''));
 
         $relation_types_array = explode(",", $relation_types_str);
         $relation_types = null;
@@ -39,7 +39,7 @@ class PerspectiveRelation_agreement extends CPerspective {
             }
         }
 
-        $annotation_types_str = trim(strval($_COOKIE[$corpus_id . '_relations_annotation_lemma_types']));
+        $annotation_types_str = trim(strval($_COOKIE[$corpus_id . '_relations_annotation_lemma_types'] ?? ''));
         $annotation_types = null;
         if ( $annotation_types_str ) {
             $annotation_types = array();
@@ -98,7 +98,8 @@ class PerspectiveRelation_agreement extends CPerspective {
         //Annotation grouping
 
 
-        if($relation_types != null && $annotation_types != null){
+        if($annotator_a_id > 0 && $annotator_b_id > 0 && $annotator_a_id != $annotator_b_id
+            && !empty($relation_types) && !empty($annotation_types)){
             $final_relations = DbRelationSet::getFinalRelations($report_id, $relation_types, $annotation_types);
             $relations = DbRelationSet::getRelationAgreement($report_id, $relation_types, $annotator_a_id, $annotator_b_id, $final_relations, $annotation_types);
             $this->page->set('relation_agreement', $relations);
